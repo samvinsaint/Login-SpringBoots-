@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Spring Boot Security</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 11px;
+            opacity: 0.9;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .welcome-section h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        /* Dashboard Cards Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            border-left: 4px solid;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .card-blue {
+            border-left-color: #667eea;
+        }
+
+        .card-blue .card-icon {
+            background: linear-gradient(135deg, #667eea20, #667eea10);
+        }
+
+        .card-green {
+            border-left-color: #2ecc71;
+        }
+
+        .card-green .card-icon {
+            background: linear-gradient(135deg, #2ecc7120, #2ecc7110);
+        }
+
+        .card-orange {
+            border-left-color: #f39c12;
+        }
+
+        .card-orange .card-icon {
+            background: linear-gradient(135deg, #f39c1220, #f39c1210);
+        }
+
+        .card-purple {
+            border-left-color: #9b59b6;
+        }
+
+        .card-purple .card-icon {
+            background: linear-gradient(135deg, #9b59b620, #9b59b610);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* Info Section */
+        .info-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .info-section h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-primary {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .navbar-brand {
+                font-size: 18px;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .welcome-section h1 {
+                font-size: 24px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        <span>🏠</span>
+        <span>Dashboard</span>
+    </div>
+    <div class="navbar-user">
+        <div class="user-info">
+            <div class="user-avatar" sec:authentication="name">A</div>
+            <div class="user-details">
+                <span class="user-name" sec:authentication="name">Admin</span>
+                <span class="user-role" sec:authentication="authorities">ROLE_ADMIN</span>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post" style="margin: 0;">
+            <button type="submit" class="logout-btn">🚪 Logout</button>
+        </form>
+    </div>
+</nav>
+
+<!-- Main Container -->
+<div class="container">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <h1>👋 Welcome back, <span sec:authentication="name">User</span>!</h1>
+        <p>✅ You have successfully logged in to the Spring Boot Security System</p>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="dashboard-grid">
+        <div class="dashboard-card card-blue">
+            <div class="card-icon">👥</div>
+            <div class="card-title">Total Users</div>
+            <div class="card-value">2</div>
+            <div class="card-description">Active users in system</div>
+        </div>
+
+        <div class="dashboard-card card-green">
+            <div class="card-icon">✅</div>
+            <div class="card-title">Login Status</div>
+            <div class="card-value">Active</div>
+            <div class="card-description">Session is valid</div>
+        </div>
+
+        <div class="dashboard-card card-orange">
+            <div class="card-icon">🔐</div>
+            <div class="card-title">Security Level</div>
+            <div class="card-value">High</div>
+            <div class="card-description">BCrypt encryption</div>
+        </div>
+
+        <div class="dashboard-card card-purple">
+            <div class="card-icon">⚡</div>
+            <div class="card-title">Server Status</div>
+            <div class="card-value">Online</div>
+            <div class="card-description">All systems operational</div>
+        </div>
+    </div>
+
+    <!-- User Information -->
+    <div class="info-section">
+        <h2>📋 Your Account Information</h2>
+        <ul class="info-list">
+            <li>
+                <span class="info-label">Username:</span>
+                <span class="info-value" sec:authentication="name">admin</span>
+            </li>
+            <li>
+                <span class="info-label">Role:</span>
+                <span class="info-value" sec:authentication="authorities">ROLE_ADMIN</span>
+            </li>
+            <li>
+                <span class="info-label">Account Status:</span>
+                <span class="badge badge-success">Active</span>
+            </li>
+            <li>
+                <span class="info-label">Authentication:</span>
+                <span class="badge badge-primary">Authenticated</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="info-section">
+        <h2>⚡ Quick Actions</h2>
+        <div class="quick-actions">
+            <button class="action-btn" onclick="window.location.href='/h2-console'">
+                🗄️ Database Console
+            </button>
+            <button class="action-btn" onclick="alert('Profile page coming soon!')">
+                👤 View Profile
+            </button>
+            <button class="action-btn" onclick="alert('Settings page coming soon!')">
+                ⚙️ Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- System Info -->
+    <div class="info-section">
+        <h2>💡 System Information</h2>
+        <ul class="info-list">
+            <li>
+                <span class="info-label">Framework:</span>
+                <span class="info-value">Spring Boot 3.2.0</span>
+            </li>
+            <li>
+                <span class="info-label">Security:</span>
+                <span class="info-value">Spring Security 6</span>
+            </li>
+            <li>
+                <span class="info-label">Database:</span>
+                <span class="info-value">H2 In-Memory Database</span>
+            </li>
+            <li>
+                <span class="info-label">Template Engine:</span>
+                <span class="info-value">Thymeleaf</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <p>© 2025 Spring Boot Security System | Built with ❤️ using Spring Boot</p>
+</div>
+</body>
+</html>
